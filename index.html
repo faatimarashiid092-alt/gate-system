@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>School System PRO</title>
+
+<style>
+body{
+font-family: Arial;
+background: linear-gradient(135deg,#667eea,#764ba2);
+margin:0;
+padding:20px;
+}
+
+.container{
+max-width:1200px;
+margin:auto;
+background:white;
+padding:20px;
+border-radius:15px;
+box-shadow:0 10px 30px rgba(0,0,0,0.3);
+}
+
+h2{text-align:center;}
+
+.section{
+margin-top:20px;
+padding:15px;
+background:#f4f7ff;
+border-radius:10px;
+}
+
+input,select,button{
+padding:10px;
+margin:5px;
+border-radius:5px;
+border:1px solid #ccc;
+}
+
+.btn{background:#007bff;color:white;border:none;cursor:pointer;}
+
+table{
+width:100%;
+margin-top:15px;
+border-collapse:collapse;
+font-size:13px;
+}
+
+th{
+background:#4b6cb7;
+color:white;
+}
+
+td,th{
+padding:8px;
+text-align:center;
+border:1px solid #ddd;
+}
+
+.risk{color:red;font-weight:bold;}
+.ok{color:green;font-weight:bold;}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>📊 SCHOOL MANAGEMENT SYSTEM PRO</h2>
+
+---
+
+<!-- 🔍 SEARCH -->
+<div class="section">
+<h3>🔍 Search</h3>
+<input id="search" placeholder="Search Name or ID" oninput="show()">
+</div>
+
+---
+
+<!-- ⏰ LATE -->
+<div class="section">
+<h3>⏰ Late System</h3>
+<input id="lateID" placeholder="Enter ID">
+<button class="btn" onclick="markLate()">Add Late</button>
+<button class="btn" onclick="resetLate()">Reset</button>
+</div>
+
+---
+
+<!-- 📋 REPORT -->
+<div class="section">
+<h3>📋 Report System</h3>
+
+<input id="repID" placeholder="Enter ID">
+
+<select id="reportType">
+<option value="Absent">Absent</option>
+<option value="Sick">Sick</option>
+<option value="Permission">Permission</option>
+<option value="Red Card">Red Card</option>
+</select>
+
+<button class="btn" onclick="addReport()">Add Report</button>
+</div>
+
+---
+
+<!-- 📊 TABLE -->
+<div class="section">
+<h3>📊 Students Data (50)</h3>
+
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>ID</th>
+<th>Phone</th>
+<th>Late</th>
+<th>Status</th>
+<th>Report</th>
+<th>Time</th>
+</tr>
+</thead>
+
+<tbody id="data"></tbody>
+</table>
+
+</div>
+
+</div>
+
+<script>
+
+// 👇 50 STUDENTS FULL
+let students = [
+{id:"25001",name:"Aisha Abdulkadir mohamud",phone:"610864742",late:0,report:"",time:""},
+{id:"25002",name:"Hamdi Ahmed Hersi",phone:"615999187",late:0,report:"",time:""},
+{id:"25003",name:"ifrah mohamed ali nuur",phone:"619842671",late:0,report:"",time:""},
+{id:"25004",name:"Aisha Awil ahmed",phone:"616205967",late:0,report:"",time:""},
+{id:"25005",name:"Aisha Mohamed Ahmed",phone:"619167100",late:0,report:"",time:""},
+{id:"25006",name:"Aniso Burahan Hashi",phone:"616205967",late:0,report:"",time:""},
+{id:"25007",name:"Ayaan Abdicasiis Ibrahim",phone:"611069595",late:0,report:"",time:""},
+{id:"25008",name:"Ayaan Abdullahi Ali",phone:"617373592",late:0,report:"",time:""},
+{id:"25009",name:"Ayan Abdifah Dahir",phone:"613437792",late:0,report:"",time:""},
+{id:"25010",name:"Ayan Bashir Ali",phone:"618643334",late:0,report:"",time:""},
+
+{id:"25011",name:"Ayan Dahir Salad",phone:"619174176",late:0,report:"",time:""},
+{id:"25012",name:"Ayan Hassan Osman",phone:"618982354",late:0,report:"",time:""},
+{id:"25013",name:"Deqo Qorane Mohamed",phone:"615979207",late:0,report:"",time:""},
+{id:"25014",name:"Faaiso Yusuf Ali",phone:"616592945",late:0,report:"",time:""},
+{id:"25015",name:"Falis Abdullahi Ali",phone:"612748643",late:0,report:"",time:""},
+{id:"25016",name:"Fardowsa Abdirisak Mohamed",phone:"615963490",late:0,report:"",time:""},
+{id:"25017",name:"Fartun Farah Yusuf",phone:"619842327",late:0,report:"",time:""},
+{id:"25018",name:"Fathi Abdullahi Mohamed",phone:"615228952",late:0,report:"",time:""},
+{id:"25019",name:"Fatuma Qalif Xersi",phone:"618327877",late:0,report:"",time:""},
+{id:"25020",name:"Hafso Abdikarim Hassan",phone:"612772251",late:0,report:"",time:""},
+
+{id:"25021",name:"Hafso Da'ud Farah",phone:"618865133",late:0,report:"",time:""},
+{id:"25022",name:"Fardawsa Mohamed Ali",phone:"619771546",late:0,report:"",time:""},
+{id:"25023",name:"Hamdi Ahmed Ali",phone:"612636914",late:0,report:"",time:""},
+{id:"25024",name:"Hamdi Cabdikarin Xasan",phone:"612550675",late:0,report:"",time:""},
+{id:"25025",name:"Hinda Diiriye Ali",phone:"613342001",late:0,report:"",time:""},
+{id:"25026",name:"Horiyo Daahir Salaad",phone:"619174137",late:0,report:"",time:""},
+{id:"25027",name:"Idil Hassan Mohamud",phone:"618610345",late:0,report:"",time:""},
+{id:"25028",name:"Naima Abdinor Osman",phone:"612510793",late:0,report:"",time:""},
+{id:"25029",name:"Ikraan Aden Cali Cilmi",phone:"617194153",late:0,report:"",time:""},
+{id:"25030",name:"Iqro Abdi Abdullahi Kariy",phone:"613337185",late:0,report:"",time:""},
+
+{id:"25031",name:"Khadijo Abdisalam Mohamed",phone:"619554022",late:0,report:"",time:""},
+{id:"25032",name:"Maryan Mustaf Abdulkadir",phone:"617813974",late:0,report:"",time:""},
+{id:"25033",name:"Shukri Said Hassan",phone:"615018558",late:0,report:"",time:""},
+{id:"25034",name:"Mustaqim Hassan Jama",phone:"610199264",late:0,report:"",time:""},
+{id:"25035",name:"Najma Ahmed Mohamed",phone:"613078994",late:0,report:"",time:""},
+{id:"25036",name:"Nasro Mohamed Diiriye",phone:"619452364",late:0,report:"",time:""},
+{id:"25037",name:"Nastexo Ahmed Aden",phone:"616202894",late:0,report:"",time:""},
+{id:"25038",name:"Nimco Mohamed Abdi",phone:"615143048",late:0,report:"",time:""},
+{id:"25039",name:"Qali Ali Omar",phone:"615371186",late:0,report:"",time:""},
+{id:"25040",name:"Ramlo Ali Dahir Aden",phone:"611525088",late:0,report:"",time:""},
+
+{id:"25041",name:"Rayan Omar Nor",phone:"612957763",late:0,report:"",time:""},
+{id:"25042",name:"Ruun Mohamed Ahmed",phone:"616683302",late:0,report:"",time:""},
+{id:"25043",name:"Ruwayda Ali Ise",phone:"618379984",late:0,report:"",time:""},
+{id:"25044",name:"Sacdia Ali Siyad",phone:"616202916",late:0,report:"",time:""},
+{id:"25045",name:"Sadio Ahmed Salad",phone:"619832406",late:0,report:"",time:""},
+{id:"25046",name:"Saliim Abas Abi",phone:"619221878",late:0,report:"",time:""},
+{id:"25047",name:"Salmo Mohamed Hashi",phone:"610273678",late:0,report:"",time:""},
+{id:"25048",name:"Sawda Mahad Mohamud",phone:"613565510",late:0,report:"",time:""},
+{id:"25049",name:"Sundus Abdikarin Siciid",phone:"617356702",late:0,report:"",time:""},
+{id:"25050",name:"Ubah Abdirahman Shire",phone:"617825413",late:0,report:"",time:""}
+];
+
+// ⏰ LATE
+function markLate(){
+let id=document.getElementById("lateID").value;
+let u=students.find(s=>s.id===id);
+if(!u){alert("ID not found");return;}
+u.late++;
+show();
+}
+
+// 🔄 RESET
+function resetLate(){
+let id=document.getElementById("lateID").value;
+let u=students.find(s=>s.id===id);
+if(!u){alert("ID not found");return;}
+u.late=0;
+show();
+}
+
+// 📋 REPORT
+function addReport(){
+let id=document.getElementById("repID").value;
+let type=document.getElementById("reportType").value;
+let u=students.find(s=>s.id===id);
+if(!u){alert("ID not found");return;}
+u.report=type;
+u.time=new Date().toLocaleString();
+show();
+}
+
+// 🔍 SHOW
+function show(){
+let s=document.getElementById("search").value.toLowerCase();
+let t=document.getElementById("data");
+t.innerHTML="";
+
+students.forEach(st=>{
+if(st.name.toLowerCase().includes(s)||st.id.includes(s)){
+let status=st.late>=3?"RISK":"OK";
+t.innerHTML+=`
+<tr>
+<td>${st.name}</td>
+<td>${st.id}</td>
+<td>${st.phone}</td>
+<td>${st.late}</td>
+<td class="${st.late>=3?'risk':'ok'}">${status}</td>
+<td>${st.report||"-"}</td>
+<td>${st.time||"-"}</td>
+</tr>`;
+}
+});
+}
+
+show();
+
+</script>
+
+</body>
+</html>
